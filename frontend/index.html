@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:,">
+</head>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <h2>Confirm Delete</h2>
+
+        <p>Are you sure you want to delete this student?</p>
+
+        <div class="modal-buttons">
+            <button id="confirmDeleteBtn">Yes, Delete</button>
+            <button id="cancelDeleteBtn">Cancel</button>
+        </div>
+        <div id="deleteSuccessMessage" style="display:none;">
+
+    <div class="success-icon">
+        ✓
+    </div>
+
+    <h2 style="color:#16a34a;">Success!</h2>
+
+    <p>Student Deleted Successfully!</p>
+
+    <button id="successOkBtn">OK</button>
+
+</div>
+    </div>
+</div>
+
+<body>
+
+    <header>
+        <h1>Student Management System</h1>
+        <p>Professional Student Dashboard</p>
+    </header>
+
+    <main>
+
+        <!-- Dashboard Section -->
+        
+        <section class="dashboard">
+            <!-- Total Students Cards -->
+            <div class="dashboard-card">
+                <h3><span>👨‍🎓</span> Total Students</h3>
+                <p id="totalStudents">0</p>
+                <small>Total Registered Students</small>
+            </div>
+            <!-- Java Students Card -->
+            <div class="dashboard-card">
+                <h3><span>☕</span> Java Students</h3>
+                <p id="javaStudents">0</p>
+                <small>Total Java Course Students</small>
+            </div>
+            <!-- Python Students Card -->
+            <div class="dashboard-card">
+                <h3><span>🐍</span> Python Students</h3>
+                <p id="pythonStudents">0</p>
+                <small>Total Python Course Students</small>
+            </div>
+            <!-- Other Courses Card -->
+            <div class="dashboard-card">
+                <h3><span>📚</span> Other Courses</h3>
+                <p id="otherStudents">0</p>
+                <small>Total Other Course Students</small>
+            </div>
+
+        </section>
+
+
+        <!-- Student Registratio -->
+        <section class="form-section">
+            <h2 id="formTitle">Student Registration</h2>
+
+            <form id="studentForm">
+                <label>Roll Number</label>
+                <input type="number" id="rollNo" required>
+
+                <label>Student Name</label>
+                <input type="text" id="studentName" required>
+
+                <label>Course</label>
+                <input type="text" id="course" required>
+
+                <label>Percentage</label>
+                <input type="number" id="percentage"
+                       min="0" max="100" step="0.01" required>
+
+                <button type="submit">Add Student</button>
+                <button type="button" id="cancelUpdateBtn"
+                        style="display:none;">
+                    Cancel Update
+                </button>
+            </form>
+        </section>
+
+  <!-- Student Records Section -->      
+<section class="table-section">
+
+    <h2>Student Records</h2>
+
+    <!-- Search Section -->
+   
+<!-- Advanced Search Section -->
+<div class="records-box">
+    <h3>Advanced Search Students</h3>
+
+    <!-- Search by Roll Numbers -->
+    <label>Search by Roll Number</label>
+    <input
+        type="text"
+        id="searchRollNo"
+        placeholder="Example: 101 or 101,102,103"
+    >
+
+    <!-- Search by Course -->
+     <label>Search by Course</label>
+    <select id="searchCourse">
+    <option value="">All Courses</option>
+</select>
+
+    <!-- Search by Percentage -->
+    <label>Percentage Condition</label>
+    <select id="percentageCondition">
+        <option value="">All Percentages</option>
+        <option value="exact">Exactly Equal To</option>
+        <option value="above">Above</option>
+        <option value="below">Below</option>
+    </select>
+
+    <label>Percentage Value</label>
+    <input
+        type="number"
+        id="searchPercentage"
+        placeholder="Example: 90"
+        min="0"
+        max="100"
+        step="0.01"
+    >
+
+    <!-- Search Buttons -->
+    <div class="search-controls">
+        <button type="button" onclick="advancedSearchStudents()">
+            Search Students
+        </button>
+
+        <button type="button" onclick="showAllStudents()">
+            Clear Filters / Show All
+        </button>
+    </div>
+</div>
+
+
+        <!-- Sort Section -->
+        <div class="records-box">
+            <h3>Sort Students</h3>
+
+            <select id="sortStudents" onchange="sortStudents()">
+                <option value="">Select Sorting</option>
+                <option value="rollNoAsc">Roll Number ↑ Ascending</option>
+                <option value="rollNoDesc">Roll Number ↓ Descending</option>
+                <option value="nameAsc">Student Name A-Z</option>
+                <option value="nameDesc">Student Name Z-A</option>
+                <option value="percentageAsc">Percentage Low-High</option>
+                <option value="percentageDesc">Percentage High-Low</option>
+            </select>
+        </div>
+
+        <!-- Data Tools Section -->
+        <div class="records-box">
+            <h3>Student Data Tools</h3>
+
+            <div class="tools-controls">
+
+                <button type="button" onclick="exportStudents()">
+                    Export CSV
+                </button>
+
+                <label for="csvFile" class="import-button">
+                    Import CSV
+                </label>
+
+                <input
+                    type="file"
+                    id="csvFile"
+                    accept=".csv"
+                    onchange="importStudents(event)"
+                    hidden
+                >
+
+                <button type="button" onclick="window.print()">
+                    Print Students
+                </button>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Student Table -->
+    <div class="table-scroll">
+<div class="records-heading">
+    <h2>Student Information Table</h2>
+</div>
+<!-- Search Result Counter -->
+<div id="searchResultCount" class="search-result-count" style="display:none;">
+    Search Result: 1 Student Found
+</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Roll No</th>
+                    <th>Student Name</th>
+                    <th>Course</th>
+                    <th>Percentage</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="studentTableBody"></tbody>
+        </table>
+
+    </div>
+
+</section>
+
+    </main>
+
+    <!-- Common Animated Message Popup -->
+<div id="messageModal" class="modal">
+    <div class="modal-content">
+
+        <div id="messageIcon" class="success-icon">✓</div>
+
+        <h2 id="messageTitle">Success!</h2>
+
+        <p id="messageText">
+            Operation Completed Successfully!
+        </p>
+
+        <button id="messageOkBtn">OK</button>
+
+    </div>
+</div>
+
+<!-- Professional Website Footer -->
+<footer class="site-footer">
+    <h3>Student Management System</h3>
+    <p>Professional Full Stack Student Management Project</p>
+    <small>© 2026 Student Management System. All Rights Reserved.</small>
+</footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
