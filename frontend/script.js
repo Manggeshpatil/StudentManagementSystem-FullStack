@@ -126,25 +126,31 @@ async function loadStudents() {
         const students = await response.json();
         allStudents = students;
         populateCourseFilter();
+
+        // Update Course-wise Pie Chart
+        updateCoursePieChart(students);
+
+        // Update Course-wise Bar Chart
+        updateCourseBarChart(students);
  
-// Update Dashboard Counts
-document.getElementById("totalStudents").textContent =
-    students.length;
-//// Other Courses Count
-document.getElementById("javaStudents").textContent =
-    students.filter(student =>
-        student.course.toLowerCase().includes("java")
-    ).length;
-// Python Students Count
-document.getElementById("pythonStudents").textContent =
-    students.filter(student =>
-        student.course.toLowerCase().includes("python")
-    ).length;
-// Other Courses Count
-document.getElementById("otherStudents").textContent =
-    students.filter(student =>
-        !student.course.toLowerCase().includes("java") && !student.course.toLowerCase().includes("python")
-    ).length;
+        // Update Dashboard Counts
+        document.getElementById("totalStudents").textContent =
+            students.length;
+        //// Other Courses Count
+        document.getElementById("javaStudents").textContent =
+            students.filter(student =>
+                student.course.toLowerCase().includes("java")
+            ).length;
+        // Python Students Count
+        document.getElementById("pythonStudents").textContent =
+            students.filter(student =>
+                student.course.toLowerCase().includes("python")
+            ).length;
+        // Other Courses Count
+        document.getElementById("otherStudents").textContent =
+            students.filter(student =>
+                !student.course.toLowerCase().includes("java") && !student.course.toLowerCase().includes("python")
+            ).length;
 
         // Display Students in Table
         studentTableBody.innerHTML = "";
@@ -881,6 +887,461 @@ async function showAllStudents() {
         "success"
     );
 }
+
+
+
+let coursePieChart = null;
+
+// Center Text Plugin for Pie Chart
+
+const centerTextPlugin = {
+
+    id: "centerText",
+
+    afterDraw(chart) {
+
+        const { ctx, chartArea } = chart;
+
+        if (!chartArea) return;
+
+        const centerX =
+            (chartArea.left + chartArea.right) / 2;
+
+        const centerY =
+            (chartArea.top + chartArea.bottom) / 2;
+
+        const totalStudents =
+            chart.data.datasets[0].data.reduce(
+                (sum, count) => sum + count, 0
+            );
+
+        ctx.save();
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        // Total Students Number
+        ctx.font = "bold 28px Arial";
+        ctx.fillStyle = "#1e3a8a";
+
+        ctx.fillText(
+            totalStudents,
+            centerX,
+            centerY - 10
+        );
+
+        // Label
+        ctx.font = "13px Arial";
+        ctx.fillStyle = "#64748b";
+
+        ctx.fillText(
+            "Total Students",
+            centerX,
+            centerY + 18
+        );
+
+        ctx.restore();
+
+    }
+
+};
+
+// Register Plugin OUTSIDE the Plugin
+Chart.register(centerTextPlugin);
+// Course-wise Percentage Pie Chart
+function updateCoursePieChart(students) {
+
+    const courseCounts = {};
+
+    // Count Students Course-wise
+    students.forEach(student => {
+
+        const courseName = student.course.trim();
+
+        courseCounts[courseName] =
+            (courseCounts[courseName] || 0) + 1;
+
+    });
+
+    // Prepare Chart Data
+    const courseNames = Object.keys(courseCounts);
+
+    const studentCounts = Object.values(courseCounts);
+
+    const totalStudents = students.length;
+
+    // Calculate Course-wise Percentage
+    const percentages = studentCounts.map(count =>
+        totalStudents > 0
+            ? ((count / totalStudents) * 100).toFixed(2)
+            : 0
+    );
+
+    // Get Chart Canvas
+    const ctx = document.getElementById("coursePieChart");
+
+    if (!ctx) {
+        console.error("Pie Chart Canvas not found!");
+        return;
+    }
+
+    // Destroy Previous Chart
+    if (coursePieChart) {
+        coursePieChart.destroy();
+    }
+
+    // Create New Pie Chart
+    coursePieChart = new Chart(ctx, {
+
+        type: "doughnut",
+
+        data: {
+
+            labels: courseNames,
+
+            datasets: [{
+
+                label: "Course-wise Students",
+
+                data: studentCounts,
+
+               backgroundColor: [
+                    "#0052CC",
+                    "#008F39",
+                    "#FF6B00",
+                    "#7209B7",
+                    "#D00000",
+                    "#0077B6",
+                    "#C00070",
+                    "#B8860B"
+                ],
+
+                borderColor: "#ffffff",
+
+                borderWidth: 3
+
+            }]
+
+        },
+
+        options: {
+
+            // Smooth Chart Animation
+
+            animation: {
+
+                animateRotate: true,
+
+                animateScale: true,
+
+                duration: 1200,
+
+                easing: "easeOutQuart"
+
+            },
+
+            // Hover Effect
+
+            hover: {
+
+                mode: "nearest",
+
+                intersect: true,
+
+                animationDuration: 400
+
+            },
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+              legend: {
+
+    position: "bottom",
+
+    align: "center",
+
+    labels: {
+
+        padding: 20,
+
+        usePointStyle: true,
+
+        pointStyle: "circle",
+
+        boxWidth: 10,
+
+        boxHeight: 10,
+
+        color: "#334155",
+
+        font: {
+            size: 13,
+            family: "Arial",
+            weight: "bold"
+        },
+
+        generateLabels: function(chart) {
+
+            const data =
+                chart.data.datasets[0].data;
+
+            return chart.data.labels.map((label, index) => ({
+
+                text: label + " - " + data[index] + " Students",
+
+                fillStyle: chart.data.datasets[0].backgroundColor[index],
+
+                strokeStyle: "#ffffff",
+
+                lineWidth: 2,
+
+                hidden: false,
+
+                index: index,
+
+                pointStyle: "circle"
+
+            }));
+
+        }
+
+    }
+
+},
+
+
+
+                tooltip: {
+
+                    callbacks: {
+
+                        label: function(context) {
+
+                            const index = context.dataIndex;
+
+                            return context.label + ": " +
+                                studentCounts[index] + " Students (" +
+                                percentages[index] + "%)";
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+}
+
+
+
+let courseBarChart = null;
+
+    // Bar Chart Data Labels Plugin
+
+    const barDataLabelsPlugin = {
+
+    id: "barDataLabels",
+
+    afterDatasetsDraw(chart) {
+        // Apply Plugin Only to Bar Chart
+    if (chart.canvas.id !== "courseBarChart") return;
+
+        const { ctx } = chart;
+
+        chart.data.datasets.forEach((dataset, datasetIndex) => {
+
+            const meta = chart.getDatasetMeta(datasetIndex);
+
+            meta.data.forEach((bar, index) => {
+
+                const value = dataset.data[index];
+
+                ctx.save();
+
+                ctx.fillStyle = "#1e293b";
+                ctx.font = "bold 13px Arial";
+                ctx.textAlign = "left";
+                ctx.textBaseline = "middle";
+
+                ctx.fillText(
+                    value + " Students",
+                    bar.x + 10,
+                    bar.y
+                );
+
+                ctx.restore();
+
+            });
+
+        });
+
+    }
+
+};
+
+// Register Bar Data Labels Plugin
+Chart.register(barDataLabelsPlugin);
+// Course-wise Bar Chart
+function updateCourseBarChart(students) {
+
+    const courseCounts = {};
+
+    // Count Students Course-wise
+    students.forEach(student => {
+
+        const courseName = student.course.trim();
+
+        courseCounts[courseName] =
+            (courseCounts[courseName] || 0) + 1;
+
+    });
+
+    // Prepare Chart Data
+    const courseNames = Object.keys(courseCounts);
+
+    const studentCounts = Object.values(courseCounts);
+
+    // Get Bar Chart Canvas
+    const ctx = document.getElementById("courseBarChart");
+
+    if (!ctx) {
+        console.error("Bar Chart Canvas not found!");
+        return;
+    }
+
+    // Destroy Previous Chart
+    if (courseBarChart) {
+        courseBarChart.destroy();
+    }
+
+    // Create Bar Chart
+    courseBarChart = new Chart(ctx, {
+
+        type: "bar",
+
+        indexAxis: "y",
+        data: {
+
+            labels: courseNames,
+
+            datasets: [{
+
+                label: "Total Students",
+
+                data: studentCounts,
+
+               backgroundColor: [
+    ["#0052CC", "#00C6FF"],
+    ["#008F39", "#39E75F"],
+    ["#FF6B00", "#FFD000"],
+    ["#7209B7", "#D500F9"],
+    ["#D00000", "#FF5252"],
+    ["#0077B6", "#00E5FF"],
+    ["#C00070", "#FF69B4"],
+    ["#B8860B", "#FFD700"]
+].map(colors => {
+    const gradient = ctx.getContext("2d")
+        .createLinearGradient(0, 0, 400, 0);
+
+    gradient.addColorStop(0, colors[0]);
+    gradient.addColorStop(1, colors[1]);
+
+    return gradient;
+}),
+
+                borderRadius: 10,
+
+                borderSkipped: false,
+
+                barThickness: 45
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            animation: {
+                duration: 1200,
+                easing: "easeOutQuart"
+            },
+
+            plugins: {
+
+                legend: {
+                    display: false
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.raw + " Students";
+                        }
+                    }
+                }
+
+            },
+
+          scales: {
+
+    x: {
+
+        beginAtZero: true,
+
+        grid: {
+            color: "rgba(148, 163, 184, 0.15)",
+            drawBorder: false
+        },
+
+        ticks: {
+            precision: 0,
+            color: "#475569",
+            font: {
+                size: 12,
+                weight: "bold"
+            }
+        }
+
+    },
+
+    y: {
+
+        grid: {
+            display: false,
+            drawBorder: false
+        },
+
+        ticks: {
+            color: "#334155",
+            font: {
+                size: 12, 
+                weight: "bold"
+            }
+        }
+
+    }
+
+}
+
+        }
+
+    });
+
+}
+
 
 // Load records when page opens
 loadStudents(); 

@@ -7,6 +7,7 @@
     <title>Student Management System</title>
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="data:,">
+    <script src="chart.umd.min.js"></script>
 </head>
 
 <!-- Delete Confirmation Modal -->
@@ -72,9 +73,46 @@
                 <p id="otherStudents">0</p>
                 <small>Total Other Course Students</small>
             </div>
-
         </section>
 
+ <!-- Course Wise Percentage Chart -->
+
+<!-- Charts Dashboard Container -->
+
+<div class="charts-dashboard">
+
+    <!-- Doughnut Chart -->
+
+    <section class="chart-section">
+
+        <div class="chart-heading">
+            <h2>Course-wise Student Distribution</h2>
+            <p>Percentage of students in each course</p>
+        </div>
+
+        <div class="chart-card">
+            <canvas id="coursePieChart"></canvas>
+        </div>
+
+    </section>
+
+
+    <!-- Bar Chart -->
+
+    <section class="chart-section">
+
+        <div class="chart-heading">
+            <h2>Course-wise Student Comparison</h2>
+            <p>Number of students in each course</p>
+        </div>
+
+        <div class="bar-chart-card">
+            <canvas id="courseBarChart"></canvas>
+        </div>
+
+    </section>
+
+</div>  
 
         <!-- Student Registratio -->
         <section class="form-section">
