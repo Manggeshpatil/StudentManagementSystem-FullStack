@@ -107,3 +107,6 @@ Java Full Stack Developer Project
 
 ### 9. Delete Student
 ![Delete Student](docs/screenshots/Delete.png)
+
+### 10. Advanced Dashboard Charts
+![Advanced Dashboard Charts](docs/screenshots/Advanced-Dashboard-Charts.png.png)
