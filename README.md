@@ -78,3 +78,32 @@ Table Name: students
 ## Developer
 
 Java Full Stack Developer Project
+
+## 📸 Project Screenshots
+
+### 1. Dashboard
+![Dashboard](docs/screenshots/dashboard.png)
+
+### 2. Student Registration
+![Student Registration](docs/screenshots/registration.png)
+
+### 3. Advanced Search
+![Advanced Search](docs/screenshots/student-records.Advance.search.png)
+
+### 4. Sorting and Student Data Tools
+![Sorting and Student Data Tools](docs/screenshots/Sort.Student.Student.Data.Tools.png)
+
+### 5. Student Information Table
+![Student Information Table](docs/screenshots/Student.information.table.png)
+
+### 6. Edit Student
+![Edit Student](docs/screenshots/edit.png)
+
+### 7. Update Student
+![Update Student](docs/screenshots/Update.png)
+
+### 8. Cancel Operation
+![Cancel Operation](docs/screenshots/cancel.png)
+
+### 9. Delete Student
+![Delete Student](docs/screenshots/Delete.png)
