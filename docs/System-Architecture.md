@@ -1,4 +1,8 @@
 
+
+# Student Management System – System Architecture
+
+```mermaid
 flowchart TD
     A["User"] --> B["Frontend<br/>HTML + CSS + JavaScript"]
     B -->|"HTTP Fetch API"| C["Spring Boot REST API"]
@@ -11,5 +15,6 @@ flowchart TD
     E --> D
     D -->|"JSON Response"| B
     B --> H["Dashboard & Student Records"]
+```
 
-![alt text](image-1.png)
+![System Architecture](image-1.png)

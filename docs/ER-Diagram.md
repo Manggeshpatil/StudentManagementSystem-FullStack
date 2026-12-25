@@ -1,4 +1,7 @@
 
+# Student Management System – ER Diagram
+
+```mermaid
 erDiagram
     STUDENTS {
         INT roll_no PK
@@ -6,4 +9,6 @@ erDiagram
         VARCHAR course
         DECIMAL percentage
     }
-   ![alt text](image.png) 
+```
+
+![ER Diagram](image.png)
